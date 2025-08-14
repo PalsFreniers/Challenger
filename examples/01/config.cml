@@ -1,0 +1,8 @@
+challenge:
+	title: hello
+	lib: build/libhelloTest.so
+	tester: [test hello]
+		func: testHello
+		idriver: none
+		odriver: boolist
+	checker: [check hello#test hello]

@@ -1,0 +1,154 @@
+the challenger app can be used to create and execute c42 files wich are used in the challenges
+to create a challenge follow the next steps:
+
+here is the file hierachy for the leetcode challenges:
+
+root/
+	config.cml
+	doc/
+		desc.cmd
+	src/
+		build.sh
+		...sources
+	test/
+		...testfiles
+
+the config.cml file should look like this:
+repace the values in parenthesis by the one you want
+
+challenge:
+	title: (name)
+	lib: (dir/libpath.so)
+	tester: [(name)]
+		func: (testFunc)
+		idriver: (driver)
+		odriver: (driver)
+	checker: [(name)#(override name)]
+		func: (silentTestFunc)
+
+you can only have one title and one lib per challenge but you can have multiple testers and challenges
+
+you can use another challenge as a template if you only want to modify one of the properties
+of the tester by adding #(tester func) after the name (see the `checker` of the example)
+
+you can set the checker just like the testers but the checker will be used to validate a challenge
+
+the `title` is the name of your challenge and will be used to execute it (it is not the real title of the challenge)
+the `tester` is were you define one of the testers for the challenge (all testers should have different name)
+the `lib` is the path to the .so library generated from the makefile in src folder containing the tester
+the `func` is the name of the function inside of the .so file that will be called to test the challenge
+the `driver` is the way the tests will be parsed and sent to your testing function
+
+here are the different in drivers:
+	- anylist
+	- intlist
+	- fltlist
+	- chrlist
+	- strlist
+	- boolist
+	- none
+
+the none driver cannot be used for the field odriver
+
+you should use 1 tab indentation and no spaces
+
+the desc.lmd file is were you define the description of your challenge, that is what the challenger will see when running your challenge
+here is how this markup language is working:
+repace the values in parenthesis by the one you want
+
+<color (color)>: open the color of a text part using hex RGB
+<bold>: open the text to be bold
+<em>: open the text to be emphased
+<un>: open the text block to be underlined
+<center>: open a center block that center its content
+<right>: open a right block that puts its content to the right (default)
+<left>: open a left block that puts its content to the left
+<anim (loop)>: open an animation that loops (the loop part of the tag can be replaced by `yes` or `no` default: `yes`)
+<frame (len)>: open a frame of an animation and open its len in second (only use it inside anim block)
+</ (n)>: to close the last n opened block (default to 1 if not given)
+
+you can use the `\` to escape a character
+you can use the `|` to add a new line (by default everything is on the same line regardless on the \n in the file)
+the space at the end or the start of a line a stripped unless you start the line with `#`
+
+all the characters that will need escaping are:
+`<`, `>`, `\`, `|`, `#`
+
+here is a simple example of a desc.cmd file:
+<bold><un>Test</ 2>                                        |
+<color #FF0000>red text</>                                 |
+here is how you write a \> or a \< or a \\                 |
+here is an animation that write hello one lettre at a time |
+<anim>
+	<frame 0.1>h</>
+	<frame 0.1>he</>
+	<frame 0.1>hel</>
+	<frame 0.1>hell</>
+	<frame 0.1>hello</>
+</>                                                        |
+
+the build script will be executed silently (you can use the option --no-silent when using the challenger app to disable this)
+the build script should generate the .so library and place it at the place given in the lib part of the config
+the build script will only be launched with this commands:
+$ bash src/build.sh
+so make sure it compiles all of the libs for the challenges
+
+the test folder will contain all of the tests of your challenges
+the file names are: (challenge title).cts
+each files contains all of the tests of all the testers
+repace the values in parenthesis by the one you want
+the files are written in this form:
+
+[(tester name)]
+{
+	i: (the inputs)
+	o: (the outputs)
+}
+
+the `[(tester name)]` is to define the start of a tester's tests
+the `{}` are containing the content of one test
+the `i:` define the input
+the `o:` define the output
+
+a test suite ends when another test suite start
+
+all the test for one challenge needs to be in on single file even if ther is more than one tester
+the test for the checker are define in the same way just using the checker name
+
+the inputs and outputs will be parse differently depending on the driver used
+all of the api for all of the officially supported languages are in the apis/ folder
+(if there is any error on an api reffer to the api.h file wich will always contain the most recent version)
+
+here is how each driver works:
+
+anylist:
+	defines a list of all of the inputs/outputs separated by `;`
+	example: 1; 'c'; "cats";
+
+intlist:
+	defines a list of all of the inputs/outputs separated by `;`
+	they all need to be integers
+	example: 1; 12; 4;
+
+fltlist:
+	defines a list of all of the inputs/outputs separated by `;`
+	they all need to be floats/integers
+	example: 0.1; 12; 4.5;
+
+chrlist:
+	defines a list of all of the inputs/outputs separated by `;`
+	they all need to be single characters
+	example: '.'; 't'; '4';
+
+strlist:
+	defines a list of all of the inputs/outputs separated by `;`
+	they all need to be strings
+	example: "helo"; "test"; "4";
+
+boolist:
+	defines a list of all of the inputs/outputs separated by `;`
+	they all need to be booleans (true/false or 1/0)
+	example: true; 0; false; 1;
+
+none:
+	wont give inputs

@@ -26,7 +26,7 @@ challenge:
 	checker: [(name)#(override name)]
 		func: (silentTestFunc)
 
-you can only have one title and one lib per challenge but you can have multiple testers and challenges
+you can only have one title and one lib and one checker per challenge but you can have multiple testers and challenges
 
 you can use another challenge as a template if you only want to modify one of the properties
 of the tester by adding #(tester func) after the name (see the `checker` of the example)
